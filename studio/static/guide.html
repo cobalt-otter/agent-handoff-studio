@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>交接练习 · Agent Handoff Studio · Offline guide</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><span class="marker">A</span> Agent Handoff Studio <span class="marker warm">B</span></div>
+  <div class="tools row"><a href="#zh">中文</a><a href="#en" lang="en">English</a></div>
+</div></header>
+<main class="wrap">
+  <article lang="zh-Hans" id="zh">
+    <div class="navline"><h1>同一个提交，为什么打不开？</h1>
+    <p>离线练习 · 约三分钟 · 全程使用本机生成的纸模型样例</p></div>
+    <section class="panel">
+      <h2>先做一次有意留缺件的交接</h2>
+      <ol>
+        <li><strong>创建练习工作区</strong><p>双击同目录的 macOS 启动器，或在发行目录运行下方命令。打开终端显示的完整本机地址。点击「试用本地示例」，展开两端的提交详情，核对完整提交号。</p></li>
+        <li><strong>勾选三项</strong><p>按下表选择，点击「预览交接包」。展开摘要与排除原因，确认只有指定的三项。使用预填的新目录，点击「生成交接包」。</p></li>
+        <li><strong>在接收方复验</strong><p>点「验收此交接包」后开始验收。应显示 1 项一致、1 项不同、1 项缺件。切换到一个新的服务进程，单独提供 ZIP、接收根目录和摘要也能验收。</p></li>
+      </ol>
+      <p><code>python3 -I -X utf8 agent-handoff-studio.pyz serve --open</code></p>
+    </section>
+    <section class="panel">
+      <h2>预期结果</h2>
+      <p>两边都有 <code>checks/</code> 和 <code>dist/</code> 目录。交接台逐个比对文件。例如，源目录的 <code>dist/model.txt</code> 在 ZIP 中是 <code>payload/dist/model.txt</code>，在接收方仍对照 <code>dist/model.txt</code>。勾选一个文件不会连带整个目录。</p>
+      <dl>
+        <dt><code>checks/render.txt</code></dt><dd>未跟踪。两端实测记录均为 18 字节，SHA-256 相同。只选这一项重新打包至另一新目录可看到 MATCH。</dd>
+        <dt><code>dist/model.txt</code></dt><dd>已忽略。同路径、同为 7 字节，接收方保留了旧版，摘要不同。两份都保留，结果为 DRIFT。</dd>
+        <dt><code>dist/viewer.html</code></dt><dd>已忽略。接收方没有该文件，只选这一项时结果为 INCOMPLETE。不会自动打开 HTML。</dd>
+        <dt><code>.env.practice</code></dt><dd>敏感名称，禁止勾选。练习只写入占位文字。已跟踪的 README 与规则文件同样不进入 ZIP。</dd>
+      </dl>
+      <p>保留两份交接包，分别用各自的摘要验收。修改预期摘要中的一位重试，系统应在比对接收路径之前拒绝错误摘要。</p>
+    </section>
+    <section class="panel">
+      <h2>换成自己的工作区</h2>
+      <p>只选可信且暂停构建的本地 Git 根目录。发送方可以不填接收方。输入源目录并扫描，展开 worktree 列表可选另一工作树。只勾选已人工核准、可以完整分享的文件。不要将包含个人资料、配置或嵌套秘密的压缩包加入交接。</p>
+      <p>把 <code>handoff.zip</code> 单独交给接收方，经可信渠道另发 SHA-256。接收方使用自己的可信程序、自己的工作区，在「接收验收」中粘贴路径及摘要。只需看结果时，保存路径可留空。复制代理说明前请核对结果，文件明细在报告中。</p>
+      <details open><summary>看到差异或缺件如何处理</summary>
+        <p>先核对完整提交号。需要历史时使用经过审核的 Git 流程。对缺件，从可信构建重新生成，或人工审阅后在独立目录检查 ZIP 的 payload，再决定如何交付。不要在现有目录上解压、覆盖或执行收到的程序。对同名差异，先留存两个版本，核对摘要和执行位后复验。</p>
+      </details>
+      <details><summary>写入中断、重试与清理</summary>
+        <p>输出目录必须全新且位于 Git 工作区之外。缺少 SHA256SUMS 或核对失败的目录按未完成处理。可在发行目录运行 <code>python3 -I agent-handoff-studio.pyz audit 输出目录</code> 检查完整性。保留原件，检查空间，换新目录重新预览和导出。关闭网页后，在启动终端按 Ctrl+C 停止服务。示例为临时目录，系统可能清理，请另外保留需要的成果。</p>
+      </details>
+      <details><summary>验收能证明什么</summary>
+        <p>MATCH 只对比提交与提交树、所选文件的相对路径、字节及是否具有任意执行位。工作区未提交的源码改动、作者身份、程序能否运行和第三方回执真实性均需另外核对。文件名和内容规则可能漏检或误报。单项上限 512 MiB，合计 1 GiB，最多 256 项。macOS 已实测，Linux 待原生复测。原生 Windows 可查看本教程和命令帮助、版本，不能启动服务或操作工作区。</p>
+      </details>
+    </section>
+  </article>
+  <article lang="en" id="en">
+    <div class="navline"><h1>Same commit, missing build</h1>
+    <p>Three-minute offline exercise with a synthetic paper model</p></div>
+    <section class="panel">
+      <h2>Make a package with two deliberate discrepancies</h2>
+      <ol>
+        <li><strong>Start locally</strong><p>Use the macOS launcher or run the command below in the release directory. Open the full terminal URL. Switch to English and choose Try local example. Compare the two full commit IDs.</p></li>
+        <li><strong>Select three files</strong><p>Pick the files listed below. Preview the package, inspect the hashes and expand the exclusion summary. Create the package at the suggested unused path.</p></li>
+        <li><strong>Verify independently</strong><p>Choose Verify this package and run the check. Expect one match, one difference and one missing file. Repeat from a fresh process using only the ZIP, receiving root and expected hash.</p></li>
+      </ol>
+      <p><code>python3 -I -X utf8 agent-handoff-studio.pyz serve --open</code></p>
+    </section>
+    <section class="panel">
+      <h2>Read the evidence</h2>
+      <p>Both folders contain <code>checks/</code> and <code>dist/</code>. The selected <code>dist/model.txt</code> travels as <code>payload/dist/model.txt</code> and is checked against <code>dist/model.txt</code> at the receiving root. Other files in the directory stay out unless you select them.</p>
+      <dl>
+        <dt><code>checks/render.txt</code></dt><dd>Untracked. Both copies have 18 bytes and identical SHA-256. Export just this item to a different new folder to see MATCH.</dd>
+        <dt><code>dist/model.txt</code></dt><dd>Ignored. The receiver has an earlier version at the same path. Both have 7 bytes. The difference produces DRIFT.</dd>
+        <dt><code>dist/viewer.html</code></dt><dd>Ignored. The receiver lacks this file. Selecting it alone produces INCOMPLETE. Studio never opens the HTML.</dd>
+        <dt><code>.env.practice</code></dt><dd>Blocked by name. The practice file contains a placeholder. Tracked files also stay out of the ZIP.</dd>
+      </dl>
+      <p>Change one character of the expected hash. Verification should stop before examining the receiving workspace.</p>
+    </section>
+    <section class="panel">
+      <h2>Use your own trusted worktree</h2>
+      <p>Pause builds. Enter a local Git root, scan and expand the worktree list to select a second checkout, or omit the receiver. Select only files you have reviewed in full. Hidden data in archives and private records may pass pattern checks.</p>
+      <p>Send only <code>handoff.zip</code> and communicate its SHA-256 through a separate trusted channel. On the recipient machine use a trusted copy of Studio and a local checkout. Enter both paths and the hash on the verification page. Leave the report folder blank for on-screen review. Inspect the result before copying the agent note.</p>
+      <details open><summary>Resolve differences without losing a version</summary>
+        <p>Check the full commit first. Transfer history with a reviewed Git workflow. Rebuild missing files from trusted sources, or inspect the payload manually in isolation. Keep both versions of a differing file. Compare hashes and executable flags, then verify again. Never extract over existing files or run received instructions.</p>
+      </details>
+      <details><summary>Interrupted export and retry</summary>
+        <p>Use a fresh output directory outside any Git checkout. Treat a missing or invalid SHA256SUMS as incomplete. Run <code>python3 -I agent-handoff-studio.pyz audit FOLDER</code> from the release directory. Keep the originals, check free space, preview again and use a new folder. Stop the terminal server with Ctrl+C. The OS may clear temporary practice folders.</p>
+      </details>
+      <details><summary>Understand scope</summary>
+        <p>MATCH covers the commit, its tree and the selected paths, bytes and executable flags. Check uncommitted source changes, provenance, actual runnability and receipt claims separately. Limits are 512 MiB per file, 1 GiB total and 256 files. Tested on macOS. Linux validation is pending. Native Windows can display this guide, help and version. The UI service and workspace operations are unavailable there.</p>
+      </details>
+    </section>
+  </article>
+</main>
+</body>
+</html>

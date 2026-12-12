@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Agent Handoff Studio</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/messages.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+<a href="#main" class="skip" data-i="skip">跳到工作区</a>
+<header>
+  <div class="wrap bar">
+    <div class="brand">
+      <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="36" rx="10" fill="#095552"/>
+        <path d="M8 11h8c4 0 4 14 9 14h3M8 25h3c2 0 3-2 4-4m6-6c1-3 2-4 4-4h3" fill="none" stroke="#fcf8e8" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="27" cy="11" r="3" fill="#f9b46b"/>
+      </svg>
+      <span>Agent Handoff Studio</span>
+    </div>
+    <div class="row tools">
+      <a href="/guide.html" target="_blank" rel="noopener noreferrer" data-i="guide">离线指南 ↗</a>
+      <button id="language" class="quiet" type="button" lang="en">English</button>
+    </div>
+  </div>
+</header>
+<main class="wrap" id="main" tabindex="-1">
+  <div class="row spread navline">
+    <nav data-aria="workflow">
+      <button type="button" id="sendTab" aria-pressed="true" data-i="send">创建交接包</button>
+      <button type="button" id="receiveTab" aria-pressed="false" data-i="receive">接收验收</button>
+    </nav>
+    <div class="row lock">
+      <svg width="16" height="17" viewBox="0 0 16 17" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <rect x="2.5" y="7" width="11" height="8" rx="2"/><path d="M5 7V5a3 3 0 016 0v2M8 10v2"/>
+      </svg>
+      <span data-i="local">仅本机 · 只读工作区</span>
+    </div>
+  </div>
+  <div id="error" role="alert" tabindex="-1" hidden></div>
+  <div id="progress" role="status" hidden></div>
+  <div id="announce" class="sr" role="status"></div>
+
+  <section id="send">
+    <div class="row spread title">
+      <div>
+        <h1 data-i="createTitle">交接 Git 之外的产物</h1>
+        <p data-i="subtitle">对照两个工作区，找出换到新 worktree 后缺少的构建产物与实测记录。</p>
+      </div>
+      <button type="button" class="secondary" id="demo" data-i="demo">试用本地示例</button>
+    </div>
+    <form class="panel" id="scanForm">
+      <div class="pair">
+        <div>
+          <label for="source" class="label"><span class="marker">A</span><span data-i="source">源工作区</span></label>
+          <input type="text" id="source" required dir="ltr" spellcheck="false" autocomplete="off" data-ph="rootPath">
+          <div id="sourceInfo"></div>
+        </div>
+        <span class="arrow" aria-hidden="true">→</span>
+        <div>
+          <label for="receiver" class="label"><span class="marker warm">B</span><span data-i="receiver">接收工作区</span> <span class="muted" data-i="optional">可选</span></label>
+          <input type="text" id="receiver" dir="ltr" spellcheck="false" autocomplete="off" data-ph="optionalPath">
+          <div id="receiverInfo"></div>
+        </div>
+      </div>
+      <div class="row spread scanFoot">
+        <span class="muted" id="baseline" data-i="roots">请填写仓库根目录的绝对路径。接收方也可稍后独立验收。</span>
+        <button type="submit" class="primary" id="scanButton" data-i="scan">扫描工作区</button>
+      </div>
+      <div id="trees"></div>
+    </form>
+
+    <section class="panel intro" id="intro">
+      <h2 data-i="intro">提交相同，文件也可能不同</h2>
+      <ol>
+        <li><strong data-i="stepA">确认基线</strong><p data-i="stepAd">核对分支和提交。已跟踪文件通过 Git 交接。</p></li>
+        <li><strong data-i="stepB">手选产物</strong><p data-i="stepBd">从未跟踪和已忽略文件中勾选，预览大小、摘要与差异。</p></li>
+        <li><strong data-i="stepC">独立验收</strong><p data-i="stepCd">生成 ZIP 和报告。接收方可核对文件，无需解压或执行。</p></li>
+      </ol>
+    </section>
+
+    <section class="panel" id="selection" hidden>
+      <div class="row spread">
+        <h2 tabindex="-1" data-i="pick" id="pickTitle">选择产物</h2>
+        <span id="fileCount" class="muted"></span>
+      </div>
+      <p id="demoHelp" data-i="demoHelp" hidden>本地示例 · 逐项勾选 3 个可选文件，预览后生成交接包，再验收。预期有 1 项一致、1 项同名但内容不同、1 项缺件。</p>
+      <p data-i="pickHelp">仅打包勾选项。规则无法识别所有敏感内容，请先人工确认文件可分享。</p>
+      <p id="limits"></p>
+      <div class="row filters">
+        <input id="search" type="search" data-ph="search" data-aria="search" spellcheck="false" autocomplete="off">
+        <select id="kind" data-aria="kind"></select>
+        <select id="scope" data-aria="scope"></select>
+      </div>
+      <div class="tableWrap">
+        <table id="files">
+          <caption class="sr" data-i="pick">选择产物</caption>
+          <thead><tr><th scope="col" data-i="path">相对路径</th><th scope="col" data-i="kind">Git 状态</th><th scope="col" data-i="size">大小</th><th scope="col" data-i="reason">纳入或排除原因</th></tr></thead>
+          <tbody id="fileRows"></tbody>
+        </table>
+        <p hidden id="empty" data-i="empty">没有符合条件的文件。</p>
+      </div>
+      <div class="row spread paging">
+        <span id="range" class="muted"></span>
+        <div class="row">
+          <button type="button" class="quiet" id="previous" data-i="previous">上一页</button>
+          <button type="button" class="quiet" id="next" data-i="next">下一页</button>
+        </div>
+      </div>
+      <div class="row spread actions">
+        <strong id="total"></strong>
+        <div class="row">
+          <button type="button" class="quiet" id="clear" data-i="clear">清空选择</button>
+          <button type="button" class="primary" id="preview" data-i="preview">预览交接包 →</button>
+        </div>
+      </div>
+    </section>
+    <section class="panel" id="review" hidden>
+      <div class="row spread">
+        <h2 id="reviewTitle" tabindex="-1" data-i="review">确认交接内容</h2>
+        <button type="button" class="secondary" id="edit" data-i="edit">返回修改</button>
+      </div>
+      <div id="previewInfo"></div>
+      <form id="packForm" class="rule">
+        <label for="out" data-i="out">输出到新目录</label>
+        <p data-i="outHelp" id="outHelp">请指定工作区之外尚不存在的绝对路径。不会覆盖已有文件。</p>
+        <div class="row">
+          <input id="out" required aria-describedby="outHelp" dir="ltr" spellcheck="false" autocomplete="off" data-ph="newPath">
+          <button type="submit" class="primary" data-i="pack">生成交接包</button>
+        </div>
+      </form>
+    </section>
+    <section id="packed" class="panel" hidden>
+      <h2 tabindex="-1" id="packedTitle" data-i="packed">交接包已生成</h2>
+      <div id="packedInfo"></div>
+      <div class="row spread rule">
+        <button type="button" id="back" class="quiet" data-i="back">返回选择</button>
+        <button type="button" id="check" class="primary" data-i="check">验收此交接包 →</button>
+      </div>
+    </section>
+  </section>
+
+  <section id="receive" hidden>
+    <div class="title">
+      <h1 data-i="verifyTitle">独立验收交接包</h1>
+      <p data-i="verifyHelp">对照包内清单和本地接收工作区。仅读取和比对，不会还原文件或运行包内指令。</p>
+    </div>
+    <form id="verifyForm" class="panel">
+      <div class="grid">
+        <div>
+          <label for="package" data-i="package">交接包 ZIP</label>
+          <input id="package" required dir="ltr" spellcheck="false" autocomplete="off" data-ph="packagePath">
+        </div>
+        <div>
+          <label for="target" data-i="receiver">接收工作区</label>
+          <input id="target" required dir="ltr" spellcheck="false" autocomplete="off" data-ph="rootPath">
+        </div>
+        <div>
+          <label for="digest" data-i="pin">预期 SHA-256（可选）</label>
+          <input id="digest" dir="ltr" spellcheck="false" autocomplete="off" data-ph="digest" aria-describedby="pinHelp">
+          <p id="pinHelp" data-i="pinHelp">请从可信渠道单独获取摘要。未填写时无法确认包的来源。</p>
+        </div>
+        <div>
+          <label for="verifyOut" data-i="verifyOut">另存报告和说明（可选）</label>
+          <input id="verifyOut" dir="ltr" spellcheck="false" autocomplete="off" data-ph="newPath" aria-describedby="saveHelp">
+          <p id="saveHelp" data-i="saveHelp">使用工作区外的新目录。留空仅在此显示结果。</p>
+        </div>
+      </div>
+      <div class="row right">
+        <button type="submit" class="primary" data-i="verify">开始验收</button>
+      </div>
+    </form>
+    <section class="panel" id="result" hidden>
+      <h2 id="verdict" tabindex="-1"></h2>
+      <div id="verifyInfo"></div>
+    </section>
+  </section>
+  <footer data-i="footer">提交历史请通过 Git 传递。交接包只补充已选产物，不会同步工作区。</footer>
+</main>
+</body>
+</html>

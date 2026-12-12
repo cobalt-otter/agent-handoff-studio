@@ -1,0 +1,15 @@
+{
+  "format": "handoff-example/1",
+  "entries": [
+    {"path": "checks", "type": "directory", "source": "present", "receiver": "same", "kind": "untracked", "selected": false},
+    {"path": "dist", "type": "directory", "source": "present", "receiver": "same", "kind": "ignored", "selected": false},
+    {"path": ".env.practice", "type": "file", "source": "present", "receiver": "missing", "kind": "ignored", "selected": false},
+    {"path": ".gitignore", "type": "file", "source": "present", "receiver": "same", "kind": "tracked", "selected": false},
+    {"path": ".worktreeinclude", "type": "file", "source": "present", "receiver": "same", "kind": "tracked", "selected": false},
+    {"path": "README.md", "type": "file", "source": "present", "receiver": "same", "kind": "tracked", "selected": false},
+    {"path": "checks/render.txt", "type": "file", "source": "present", "receiver": "same", "kind": "untracked", "selected": true},
+    {"path": "dist/model.txt", "type": "file", "source": "present", "receiver": "different", "kind": "ignored", "selected": true},
+    {"path": "dist/viewer.html", "type": "file", "source": "present", "receiver": "missing", "kind": "ignored", "selected": true}
+  ],
+  "verdict": "DRIFT"
+}
