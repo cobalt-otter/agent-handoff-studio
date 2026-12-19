@@ -38,3 +38,11 @@ class OperatorErrors(unittest.TestCase):
         error = self.failure("verify", "absent-input.zip", "--receiver", "absent-input")
         self.assertIn("handoff.zip", error)
         self.assertNotIn("output folder", error)
+
+    def test_invalid_port_explains_range_before_startup(self):
+        for port in ("-1", "65536"):
+            with self.subTest(port=port):
+                error = self.failure("serve", "--port", port)
+                self.assertIn("--port", error)
+                self.assertIn("65535", error)
+                self.assertNotIn("output folder", error)

@@ -1,4 +1,5 @@
 """Token-protected single-operator loopback UI. No remote or static file roots."""
+import errno
 import hmac
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -111,7 +112,15 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def serve(port=0, launch=False):
-    with LocalServer(port) as server:
+    if not 0 <= port <= 65535:
+        raise StudioError("Use --port 0 for automatic selection or a port from 1 to 65535.")
+    try:
+        listener = LocalServer(port)
+    except OSError as exc:
+        if exc.errno == errno.EADDRINUSE:
+            raise StudioError("Local port already in use. Retry with --port 0 or choose another port.") from exc
+        raise StudioError("Cannot listen on 127.0.0.1. Check local permissions and try --port 0.") from exc
+    with listener as server:
         url = server.origin + "/#" + server.token
         try:
             print("Agent Handoff Studio · 仅本机 / Local only · Ctrl+C 停止 / Stop", flush=True)

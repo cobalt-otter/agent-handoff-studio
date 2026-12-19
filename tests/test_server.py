@@ -43,6 +43,21 @@ class LoopbackTests(unittest.TestCase):
         finally:
             connection.close()
 
+    def test_busy_port_suggests_automatic_selection_without_a_session_url(self):
+        from contextlib import redirect_stderr, redirect_stdout
+        from io import StringIO
+        import sys
+        from studio import __main__ as cli
+
+        args = ["studio", "serve", "--port", str(self.server.server_port)]
+        output, error = StringIO(), StringIO()
+        with patch.object(sys, "argv", args), redirect_stdout(output), redirect_stderr(error):
+            self.assertEqual(cli.main(), 2)
+        self.assertEqual(output.getvalue(), "")
+        self.assertIn("--port 0", error.getvalue())
+        self.assertIn("in use", error.getvalue())
+        self.assertNotIn("output folder", error.getvalue())
+
     def test_no_external_origins_no_directory_serving(self):
         self.assertEqual(self.server.server_address[0], "127.0.0.1")
         for path in ("/", "/index.html", "/style.css", "/app.js", "/messages.js", "/guide.html"):
