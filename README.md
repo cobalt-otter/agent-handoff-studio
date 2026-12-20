@@ -2,7 +2,7 @@
 
 A receiving worktree can have the exact commit yet lack the runnable build, contain yesterday’s file under the same name, or be missing the test record. Select the artifacts that matter and give the next person a small, independently verifiable ZIP. Everything runs locally.
 
-[中文指南](README.zh-CN.md) · [Offline walkthrough](studio/static/guide.html#en) · [Receipt adapters](docs/receipts.md) · [Design and limits](docs/design.md) · [Test evidence](docs/verification.md) · [MIT](LICENSE)
+[中文指南](README.zh-CN.md) · [Offline walkthrough](studio/static/guide.html#en) · [Receipt adapters](docs/receipts.md) · [Design and limits](docs/design.md) · [Test evidence](docs/verification.md) · [MITNC-1.0](LICENSE)
 
 ## Start locally
 
@@ -83,4 +83,6 @@ See [design and native Git checks](docs/design.md), [verification and developmen
 
 ## License
 
-The [MIT license](LICENSE) covers the original work contributors can license. See [scope and attribution](NOTICE.md) for external tools, cited material and the independent rights attached to user-selected files.
+The [MITNC-1.0](LICENSE) covers the original work contributors can license. See [scope and attribution](NOTICE.md) for external tools, cited material and the independent rights attached to user-selected files.
+
+本分支中本项目有权授权的原创材料使用 [MITNC-1.0](LICENSE)。已发布的旧版、第三方组件和单独标注许可的快照，均保留各自的原许可。

@@ -2,7 +2,7 @@
 
 同一个 Git 提交，在接收方可能少了可运行的构建、实测记录，或者多了一份同名旧文件。交接台在本机列出文件边界，按你的选择生成一个最小 ZIP。接收方只需自己的工作区和 ZIP，就能重新检查提交、文件字节和执行位。
 
-[English](README.md) · [离线练习](studio/static/guide.html) · [三种旧工具的回执](docs/receipts.md) · [设计与限制](docs/design.md) · [实测记录](docs/verification.md) · [MIT 许可](LICENSE)
+[English](README.md) · [离线练习](studio/static/guide.html) · [三种旧工具的回执](docs/receipts.md) · [设计与限制](docs/design.md) · [实测记录](docs/verification.md) · [MITNC-1.0 许可证](LICENSE)
 
 ## 直接运行
 
@@ -83,4 +83,4 @@ python3 -I agent-handoff-studio.pyz verify "$exercise/send/handoff.zip" --receiv
 
 ## 许可范围
 
-[MIT 许可](LICENSE)适用于贡献者有权授权的原创部分。外部工具、资料引用与用户所选文件的权利边界见[许可与引用说明](NOTICE.md)。
+[MITNC-1.0 许可证](LICENSE)适用于贡献者有权授权的原创部分。外部工具、资料引用与用户所选文件的权利边界见[许可与引用说明](NOTICE.md)。
